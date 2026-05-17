@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Namma-Railu Buddy 🚂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════
+   DESIGN SYSTEM — Railway Signal High Contrast
+══════════════════════════════════════════ */
+:root {
+  --dark:    #080f1e;
+  --navy:    #0e1d38;
+  --card:    #132244;
+  --card2:   #1a2d52;
+  --orange:  #ff7b00;
+  --amber:   #ffbe00;
+  --green:   #00e676;
+  --red:     #ff1744;
+  --blue:    #40a9ff;
+  --text:    #eef2ff;
+  --muted:   #7a90b8;
+  --border:  rgba(255,255,255,0.08);
+  --shadow:  0 8px 32px rgba(0,0,0,0.5);
+  --tab-h:   70px;
+  --r:       16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100dvh;overflow:hidden;
+  font-family:'Nunito',sans-serif;
+  background:var(--dark);color:var(--text);
+  max-width:430px;margin:0 auto;
+  display:flex;flex-direction:column;
+}
+
+/* ── DEPARTURE BOARD HEADER ── */
+.header{
+  background:var(--navy);
+  border-bottom:2px solid var(--orange);
+  flex-shrink:0;z-index:100;
+}
+.header-main{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:12px 16px 10px;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:40px;height:40px;
+  background:var(--orange);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:900;
+  font-family:'Bebas Neue',sans-serif;
+  color:#fff;letter-spacing:-1px;
+  box-shadow:0 0 0 3px rgba(255,123,0,0.3);
+}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;line-height:1}
+.logo-sub{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px}
+.header-time{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:20px;font-weight:700;
+  color:var(--amber);letter-spacing:2px;
+}
+
+/* Scrolling departure board */
+.dep-board{
+  background:#000;
+  border-top:1px solid rgba(255,123,0,0.2);
+  overflow:hidden;height:28px;
+  display:flex;align-items:center;
+}
+.dep-scroll{
+  display:flex;gap:0;
+  animation:scroll-dep 28s linear infinite;
+  white-space:nowrap;
+}
+@keyframes scroll-dep{
+  0%{transform:translateX(100vw)}
+  100%{transform:translateX(-100%)}
+}
+.dep-item{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--amber);
+  padding:0 24px;letter-spacing:0.5px;
+}
+.dep-item span{color:var(--green);margin-left:6px}
+
+/* ── SCREENS ── */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{
+  position:absolute;inset:0;
+  overflow-y:auto;display:none;
+  padding:14px 14px calc(var(--tab-h)+14px);
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:block}
+#screen-coach{padding:14px 14px calc(var(--tab-h)+14px)}
+#screen-alarm{padding:14px 14px calc(var(--tab-h)+14px)}
+
+/* ── BOTTOM NAV ── */
+.tabnav{
+  height:var(--tab-h);
+  background:var(--navy);
+  border-top:2px solid var(--border);
+  display:flex;flex-shrink:0;z-index:100;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;color:var(--muted);
+  font-size:10px;font-weight:800;
+  border:none;background:none;
+  font-family:'Nunito',sans-serif;
+  text-transform:uppercase;letter-spacing:0.5px;
+  transition:color 0.2s;
+  padding-bottom:6px;position:relative;
+}
+.tab.active{color:var(--orange)}
+.tab.active::after{
+  content:'';position:absolute;
+  top:0;left:50%;transform:translateX(-50%);
+  width:36px;height:3px;
+  background:var(--orange);border-radius:0 0 4px 4px;
+}
+.tab-icon{font-size:22px;line-height:1}
+
+/* ── SHARED COMPONENTS ── */
+.sec-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:26px;letter-spacing:2px;
+  color:var(--amber);margin-bottom:4px;
+}
+.sec-sub{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:16px}
+.card{
+  background:var(--card);
+  border-radius:var(--r);
+  border:1px solid var(--border);
+  padding:16px;margin-bottom:12px;
+  box-shadow:var(--shadow);
+}
+.card-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-title::before{
+  content:'';width:3px;height:14px;
+  background:var(--orange);border-radius:2px;flex-shrink:0;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:20px;
+  font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.5px;
+}
+.badge-green{background:rgba(0,230,118,0.15);color:var(--green);border:1px solid rgba(0,230,118,0.3)}
+.badge-orange{background:rgba(255,123,0,0.15);color:var(--orange);border:1px solid rgba(255,123,0,0.3)}
+.badge-red{background:rgba(255,23,68,0.15);color:var(--red);border:1px solid rgba(255,23,68,0.3)}
+.badge-amber{background:rgba(255,190,0,0.15);color:var(--amber);border:1px solid rgba(255,190,0,0.3)}
+.btn{
+  display:block;width:100%;padding:16px;
+  border-radius:12px;border:none;
+  font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:900;
+  cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--orange),#ff9f00);
+  color:#fff;box-shadow:0 6px 24px rgba(255,123,0,0.4);
+}
+.btn-green{
+  background:linear-gradient(135deg,#00b248,var(--green));
+  color:#000;box-shadow:0 6px 24px rgba(0,230,118,0.3);
+}
+.btn-ghost{
+  background:transparent;color:var(--text);
+  border:2px solid var(--border);
+}
+.btn-sm{padding:10px 16px;font-size:13px}
+select.form-sel,input.form-inp{
+  width:100%;padding:14px 16px;
+  background:var(--card2);
+  border:2px solid var(--border);
+  border-radius:12px;
+  font-family:'Nunito',sans-serif;
+  font-size:16px;font-weight:700;
+  color:var(--text);margin-bottom:12px;
+  outline:none;appearance:none;
+  transition:border-color 0.2s;
+}
+select.form-sel:focus,input.form-inp:focus{border-color:var(--orange)}
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* ══════════════════════════════════════════
+   HOME SCREEN
+══════════════════════════════════════════ */
+.station-selector{
+  background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);
+  border-radius:var(--r);border:2px solid rgba(255,123,0,0.3);
+  padding:16px;margin-bottom:12px;
+}
+.station-row{
+  display:flex;align-items:center;
+  gap:12px;margin-bottom:4px;
+}
+.stn-dot{
+  width:14px;height:14px;border-radius:50%;
+  flex-shrink:0;
+}
+.stn-dot.from{background:var(--green);box-shadow:0 0 8px var(--green)}
+.stn-dot.to{background:var(--red);box-shadow:0 0 8px var(--red)}
+.stn-connector{
+  width:2px;height:20px;margin-left:6px;
+  background:repeating-linear-gradient(var(--muted) 0,var(--muted) 4px,transparent 4px,transparent 8px);
+}
+.stn-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.stn-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:28px;letter-spacing:1px;color:var(--text);
+  line-height:1;
+}
+.swap-btn{
+  background:var(--card2);border:2px solid var(--border);
+  border-radius:10px;padding:10px;cursor:pointer;
+  color:var(--orange);font-size:18px;
+  flex-shrink:0;transition:transform 0.3s;
+}
+.swap-btn:active{transform:rotate(180deg)}
+.train-row{
+  display:flex;align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+  gap:12px;cursor:pointer;
+  transition:background 0.15s;
+}
+.train-row:last-child{border-bottom:none}
+.train-row:active{background:rgba(255,255,255,0.03);border-radius:10px}
+.train-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;font-weight:700;color:var(--amber);
+  width:56px;flex-shrink:0;
+}
+.train-info{flex:1}
+.train-name{font-size:15px;font-weight:800;margin-bottom:2px}
+.train-meta{font-size:12px;color:var(--muted);font-weight:600}
+.train-time{text-align:right;flex-shrink:0}
+.train-dep{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;color:var(--text)}
+.train-arr{font-size:11px;color:var(--muted);font-weight:600}
+.train-plat{
+  background:var(--orange);color:#fff;
+  border-radius:8px;padding:4px 8px;
+  font-size:11px;font-weight:900;
+  text-align:center;flex-shrink:0;
+  font-family:'IBM Plex Mono',monospace;
+}
+.live-dot{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 0 rgba(0,230,118,0.4);
+  animation:pulse-green 2s infinite;
+}
+@keyframes pulse-green{
+  0%{box-shadow:0 0 0 0 rgba(0,230,118,0.5)}
+  70%{box-shadow:0 0 0 8px rgba(0,230,118,0)}
+  100%{box-shadow:0 0 0 0 rgba(0,230,118,0)}
+}
+
+/* ══════════════════════════════════════════
+   COACH MAP SCREEN
+══════════════════════════════════════════ */
+.coach-train-selector{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.coach-train-selector::-webkit-scrollbar{display:none}
+.train-chip{
+  flex-shrink:0;
+  padding:8px 14px;border-radius:20px;
+  background:var(--card);border:2px solid var(--border);
+  font-size:12px;font-weight:800;cursor:pointer;
+  transition:all 0.2s;font-family:'IBM Plex Mono',monospace;
+  color:var(--muted);
+}
+.train-chip.active{
+  background:rgba(255,123,0,0.15);
+  border-color:var(--orange);color:var(--orange);
+}
+.coach-layout{
+  display:flex;flex-direction:column;
+  align-items:center;gap:0;
+  padding:10px 0;
+}
+.engine-block{
+  background:linear-gradient(180deg,var(--orange),#cc5500);
+  border-radius:12px 12px 4px 4px;
+  width:80px;padding:14px 8px 10px;
+  text-align:center;margin-bottom:0;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:16px;letter-spacing:1px;color:#fff;
+  box-shadow:0 4px 20px rgba(255,123,0,0.4);
+}
+.engine-icon{font-size:24px;margin-bottom:4px;display:block}
+.coach-connector{
+  width:8px;height:14px;
+  background:repeating-linear-gradient(180deg,var(--muted) 0,var(--muted) 3px,transparent 3px,transparent 6px);
+  margin:0 auto;
+}
+.coach-block{
+  width:100%;max-width:320px;
+  border-radius:8px;
+  padding:12px 16px;
+  margin:0;
+  display:flex;align-items:center;gap:12px;
+  border:2px solid transparent;
+  transition:all 0.2s;cursor:pointer;
+  position:relative;
+}
+.coach-block.general{background:rgba(64,169,255,0.12);border-color:rgba(64,169,255,0.25)}
+.coach-block.ladies{background:rgba(255,23,68,0.12);border-color:rgba(255,23,68,0.25)}
+.coach-block.sleeper{background:rgba(0,230,118,0.10);border-color:rgba(0,230,118,0.20)}
+.coach-block.disabled{background:rgba(255,190,0,0.10);border-color:rgba(255,190,0,0.20)}
+.coach-block.highlight{
+  transform:scale(1.02);
+  box-shadow:0 0 0 3px var(--orange),0 8px 20px rgba(255,123,0,0.3);
+}
+.coach-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:28px;color:var(--text);
+  width:40px;text-align:center;flex-shrink:0;
+}
+.coach-detail{flex:1}
+.coach-type{font-size:14px;font-weight:900;margin-bottom:2px}
+.coach-sub{font-size:11px;color:var(--muted);font-weight:600}
+.coach-tag{
+  font-size:10px;font-weight:900;
+  text-transform:uppercase;padding:4px 8px;
+  border-radius:6px;letter-spacing:0.5px;flex-shrink:0;
+}
+.coach-tag.g{background:rgba(64,169,255,0.2);color:var(--blue)}
+.coach-tag.l{background:rgba(255,23,68,0.2);color:var(--red)}
+.coach-tag.s{background:rgba(0,230,118,0.15);color:var(--green)}
+.coach-tag.d{background:rgba(255,190,0,0.2);color:var(--amber)}
+.you-arrow{
+  position:absolute;right:-36px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:900;color:var(--orange);
+}
+.coach-legend{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;margin-top:14px;
+}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ══════════════════════════════════════════
+   PLATFORM PING SCREEN
+══════════════════════════════════════════ */
+.ping-hero{
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border-radius:var(--r);border:1px solid var(--border);
+  padding:20px;margin-bottom:12px;text-align:center;
+}
+.ping-plat-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:72px;line-height:1;
+  color:var(--amber);
+  text-shadow:0 0 40px rgba(255,190,0,0.5);
+}
+.ping-plat-label{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.ping-confirm-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:8px;margin:12px 0 0;
+}
+.confirm-avatars{display:flex;margin-right:4px}
+.confirm-avatar{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--dark);
+  background:var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;margin-left:-6px;
+  font-weight:700;color:var(--amber);
+}
+.confirm-avatar:first-child{margin-left:0}
+.confirm-txt{font-size:13px;font-weight:800;color:var(--text)}
+.confirm-txt span{color:var(--green)}
+.ping-card{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);
+  overflow:hidden;margin-bottom:12px;
+}
+.ping-item{
+  padding:14px 16px;display:flex;
+  align-items:center;gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.ping-item:last-child{border-bottom:none}
+.ping-plat-badge{
+  width:42px;height:42px;border-radius:10px;
+  background:rgba(255,190,0,0.15);
+  border:2px solid rgba(255,190,0,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:20px;
+  color:var(--amber);flex-shrink:0;
+}
+.ping-info{flex:1}
+.ping-train{font-size:14px;font-weight:900;margin-bottom:2px}
+.ping-time{font-size:11px;color:var(--muted);font-weight:600}
+.ping-votes{text-align:right;flex-shrink:0}
+.vote-count{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--green)}
+.vote-lbl{font-size:10px;color:var(--muted);font-weight:700}
+.confirm-btn{
+  background:rgba(0,230,118,0.1);
+  border:2px solid rgba(0,230,118,0.25);
+  color:var(--green);border-radius:8px;
+  padding:8px 14px;font-size:12px;font-weight:900;
+  cursor:pointer;font-family:'Nunito',sans-serif;
+  text-transform:uppercase;letter-spacing:0.5px;
+  transition:all 0.2s;
+}
+.confirm-btn:active{background:rgba(0,230,118,0.25)}
+.confirm-btn.voted{
+  background:rgba(0,230,118,0.2);
+  color:var(--green);cursor:default;
+}
+.add-ping-form{
+  background:var(--card);border-radius:var(--r);
+  border:2px dashed rgba(255,123,0,0.3);
+  padding:16px;margin-bottom:12px;
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ══════════════════════════════════════════
+   ALARM SCREEN
+══════════════════════════════════════════ */
+.alarm-hero{
+  background:radial-gradient(circle at 50% 40%,rgba(255,123,0,0.15) 0%,transparent 65%),var(--card);
+  border-radius:var(--r);border:1px solid var(--border);
+  padding:24px 20px;text-align:center;margin-bottom:12px;
+}
+.alarm-ring{
+  width:160px;height:160px;
+  margin:0 auto 16px;position:relative;
+}
+.alarm-ring svg{transform:rotate(-90deg)}
+#alarmArcBg{stroke:rgba(255,255,255,0.08)}
+#alarmArc{
+  stroke:var(--orange);stroke-linecap:round;
+  transition:stroke-dashoffset 1s ease;
+}
+#alarmArc.near{stroke:var(--red);animation:blink-arc 1s infinite}
+@keyframes blink-arc{0%,100%{opacity:1}50%{opacity:0.4}}
+.alarm-ring-inner{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.alarm-dist{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:40px;letter-spacing:1px;color:var(--text);line-height:1;
+}
+.alarm-dist-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.alarm-status-txt{font-size:13px;font-weight:800;color:var(--muted)}
+.alarm-status-txt span{color:var(--orange)}
+.alarm-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.a-stat{
+  background:var(--card);border-radius:14px;
+  border:1px solid var(--border);padding:14px 12px;
+  text-align:center;
+}
+.a-stat-val{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:22px;font-weight:700;color:var(--amber);margin-bottom:4px;
+}
+.a-stat-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.alarm-trigger{
+  background:linear-gradient(135deg,rgba(255,23,68,0.1),rgba(255,23,68,0.2));
+  border:2px solid var(--red);
+  border-radius:var(--r);padding:20px;
+  text-align:center;margin-bottom:12px;
+  animation:alarm-flash 0.5s infinite alternate;
+  display:none;
+}
+@keyframes alarm-flash{from{border-color:var(--red)}to{border-color:rgba(255,23,68,0.3)}}
+.alarm-trigger h2{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--red);margin-bottom:8px;letter-spacing:2px}
+.alarm-trigger p{font-size:14px;font-weight:700;color:var(--text)}
+.alarm-set-btn{
+  background:linear-gradient(135deg,var(--red),#c62828);
+  color:#fff;border:none;border-radius:12px;
+  width:100%;padding:16px;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;
+  cursor:pointer;text-transform:uppercase;letter-spacing:1px;
+  box-shadow:0 6px 24px rgba(255,23,68,0.4);
+  transition:transform 0.15s;
+}
+.alarm-set-btn:active{transform:scale(0.97)}
+.alarm-set-btn.active-alarm{
+  background:linear-gradient(135deg,#777,#555);
+  box-shadow:none;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;
+  bottom:calc(var(--tab-h) + 12px);left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text);padding:13px 22px;
+  border-radius:30px;font-size:13px;font-weight:800;
+  z-index:9999;opacity:0;
+  transition:opacity 0.3s,transform 0.3s;
+  pointer-events:none;white-space:nowrap;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  letter-spacing:0.3px;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  z-index:1000;display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--navy);border-radius:24px 24px 0 0;
+  border-top:2px solid var(--border);
+  padding:20px 20px 32px;width:100%;
+  transform:translateY(100%);transition:transform 0.3s;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{
+  width:40px;height:4px;background:var(--border);
+  border-radius:2px;margin:0 auto 16px;
+}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:16px;color:var(--amber)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-main">
+    <div class="logo">
+      <div class="logo-icon">NR</div>
+      <div>
+        <div class="logo-text">Namma-Railu Buddy</div>
+        <div class="logo-sub">Passenger Guide · Local Trains</div>
+      </div>
+    </div>
+    <div class="header-time" id="clockDisplay">--:--</div>
+  </div>
+  <div class="dep-board">
+    <div class="dep-scroll" id="depScroll"></div>
+  </div>
+</div>
+
+<!-- SCREENS -->
+<div class="screens">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <!-- Station Selector -->
+    <div class="station-selector">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1">
+          <div class="station-row">
+            <div class="stn-dot from"></div>
+            <div>
+              <div class="stn-label">From</div>
+              <div class="stn-name" id="fromName">BANGALORE CITY</div>
+            </div>
+          </div>
+          <div class="stn-connector"></div>
+          <div class="station-row" style="margin-bottom:0">
+            <div class="stn-dot to"></div>
+            <div>
+              <div class="stn-label">To</div>
+              <div class="stn-name" id="toName">MANDYA</div>
+            </div>
+          </div>
+        </div>
+        <button class="swap-btn" onclick="swapStations()" title="Swap">⇅</button>
+      </div>
+      <div class="divider" style="margin:12px 0 10px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="openStationModal('from')">Change Origin</button>
+        <button class="btn btn-primary btn-sm" onclick="openStationModal('to')">Change Destination</button>
+      </div>
+    </div>
+
+    <!-- Upcoming Trains -->
+    <div class="card">
+      <div class="card-title"><span class="live-dot"></span> Live Departures</div>
+      <div id="trainList"></div>
+    </div>
+
+    <!-- Quick Info -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="card" style="margin:0;text-align:center;cursor:pointer" onclick="switchTab('coach',document.querySelectorAll('.tab')[1])">
+        <div style="font-size:28px;margin-bottom:6px">🚃</div>
+        <div style="font-size:12px;font-weight:900;color:var(--blue)">COACH MAP</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Find your coach</div>
+      </div>
+      <div class="card" style="margin:0;text-align:center;cursor:pointer" onclick="switchTab('ping',document.querySelectorAll('.tab')[2])">
+        <div style="font-size:28px;margin-bottom:6px">📍</div>
+        <div style="font-size:12px;font-weight:900;color:var(--orange)">PLATFORM PING</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Live platform info</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COACH MAP -->
+  <div class="screen" id="screen-coach">
+    <div class="sec-title">Coach Layout</div>
+    <div class="sec-sub">Tap a coach to see details · Scroll to find your class</div>
+    <!-- Train picker -->
+    <div class="coach-train-selector" id="coachTrainPicker"></div>
+    <!-- Selected train info -->
+    <div class="card" id="coachInfoCard">
+      <div class="card-title">Selected Train</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--amber)" id="selectedTrainNum">16557</div>
+          <div style="font-size:16px;font-weight:900" id="selectedTrainName">Mysuru Express</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px" id="selectedTrainRoute">Bangalore City → Mysuru</div>
+        </div>
+        <div class="badge badge-orange" id="coachGeneralPos">General: Front</div>
+      </div>
+    </div>
+    <!-- Visual coach layout -->
+    <div class="card" style="padding:14px 8px">
+      <div class="card-title" style="padding:0 8px">Visual Coach Map ↓ Front (Engine)</div>
+      <div class="coach-layout" id="coachLayout" style="position:relative;padding-right:40px"></div>
+    </div>
+    <!-- Legend -->
+    <div class="card">
+      <div class="card-title">Legend</div>
+      <div class="coach-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(64,169,255,0.6)"></div>General</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(255,23,68,0.7)"></div>Ladies</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(0,230,118,0.6)"></div>Sleeper</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(255,190,0,0.6)"></div>Divyaang</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--orange)"></div>Engine</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLATFORM PING -->
+  <div class="screen" id="screen-ping">
+    <div class="sec-title">Platform Ping</div>
+    <div class="sec-sub">Community-updated platform numbers</div>
+    <!-- Hero ping -->
+    <div class="ping-hero">
+      <div style="font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px" id="pingHeroTrain">16557 · Mysuru Express</div>
+      <div class="ping-plat-label">Arriving on Platform</div>
+      <div class="ping-plat-num" id="pingHeroPlatNum">2</div>
+      <div class="ping-confirm-row">
+        <div class="confirm-avatars" id="confirmAvatars"></div>
+        <div class="confirm-txt"><span id="heroConfirmCount">12</span> users confirmed</div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-green btn-sm" onclick="confirmHeroPing()" id="heroPingBtn">✓ Confirm this Platform</button>
+      </div>
+    </div>
+
+    <!-- All pings -->
+    <div class="card-title" style="padding:0 2px;margin-bottom:10px">All Active Pings</div>
+    <div class="ping-card" id="pingList"></div>
+
+    <!-- Add new ping -->
+    <div class="add-ping-form">
+      <div class="card-title" style="margin-bottom:12px">+ Submit New Platform Info</div>
+      <div class="row2">
+        <div>
+          <label style="font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Train Number</label>
+          <input class="form-inp" id="newPingTrain" placeholder="e.g. 16557" style="margin:0"/>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Platform No.</label>
+          <input class="form-inp" id="newPingPlat" placeholder="1–8" type="number" min="1" max="8" style="margin:0"/>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary" onclick="submitPing()">📍 Submit Platform Ping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALARM -->
+  <div class="screen" id="screen-alarm">
+    <div class="sec-title">Wake-up Alarm</div>
+    <div class="sec-sub">Alerts you when 5km from destination</div>
+
+    <!-- Alarm trigger overlay (shown when near) -->
+    <div class="alarm-trigger" id="alarmTrigger">
+      <h2>⚠️ DESTINATION NEAR!</h2>
+      <p>You are within 5km of <span id="alarmDestName" style="color:var(--amber)">Mandya</span></p>
+      <p style="margin-top:8px;color:var(--muted);font-size:12px">Get ready to deboard · Collect your belongings</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:14px;width:auto;display:inline-block" onclick="dismissAlarm()">Dismiss</button>
+    </div>
+
+    <!-- Distance ring -->
+    <div class="alarm-hero">
+      <div class="alarm-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle id="alarmArcBg" cx="80" cy="80" r="66" fill="none" stroke-width="12"/>
+          <circle id="alarmArc"   cx="80" cy="80" r="66" fill="none" stroke-width="12"
+                  stroke-dasharray="414.7" stroke-dashoffset="414.7"/>
+        </svg>
+        <div class="alarm-ring-inner">
+          <div class="alarm-dist" id="alarmDistVal">--</div>
+          <div class="alarm-dist-lbl">km away</div>
+        </div>
+      </div>
+      <div class="alarm-status-txt" id="alarmStatusTxt">Set your destination to begin</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="alarm-cards">
+      <div class="a-stat">
+        <div class="a-stat-val" id="alarmDestDisplay">–</div>
+        <div class="a-stat-lbl">Destination</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" id="alarmETA">–</div>
+        <div class="a-stat-lbl">Est. Arrival</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" id="alarmGpsLat">–</div>
+        <div class="a-stat-lbl">Latitude</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" id="alarmGpsLng">–</div>
+        <div class="a-stat-lbl">Longitude</div>
+      </div>
+    </div>
+
+    <!-- Setup -->
+    <div class="card">
+      <div class="card-title">Alarm Setup</div>
+      <label style="font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Select Destination Station</label>
+      <select class="form-sel" id="alarmDestSelect">
+        <option value="">-- Choose Station --</option>
+      </select>
+      <label style="font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px">Trigger Distance (km)</label>
+      <select class="form-sel" id="alarmRadius" style="margin-bottom:14px">
+        <option value="5">5 km (Default — Recommended)</option>
+        <option value="3">3 km</option>
+        <option value="8">8 km</option>
+        <option value="10">10 km</option>
+      </select>
+      <button class="alarm-set-btn" id="alarmToggleBtn" onclick="toggleAlarm()">🔔 Set Alarm</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">GPS Status</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div id="gpsStatusDot" style="width:14px;height:14px;border-radius:50%;background:var(--muted);flex-shrink:0"></div>
+        <div id="gpsStatusTxt" style="font-size:13px;font-weight:700;color:var(--muted)">GPS not started</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="tabnav">
+  <button class="tab active" onclick="switchTab('home',this)">
+    <span class="tab-icon">🏠</span>Home
+  </button>
+  <button class="tab" onclick="switchTab('coach',this)">
+    <span class="tab-icon">🚃</span>Coach
+  </button>
+  <button class="tab" onclick="switchTab('ping',this)">
+    <span class="tab-icon">📍</span>Ping
+  </button>
+  <button class="tab" onclick="switchTab('alarm',this)">
+    <span class="tab-icon">🔔</span>Alarm
+  </button>
+</nav>
+
+<!-- STATION MODAL -->
+<div class="modal-overlay" id="stationModal" onclick="closeStationModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">SELECT STATION</div>
+    <input class="form-inp" id="stationSearch" placeholder="Search station name…" oninput="filterStations()" style="margin-bottom:12px"/>
+    <div id="stationList" style="max-height:280px;overflow-y:auto;scrollbar-width:none"></div>
+  </div>
+</div>
+
+<!-- COACH DETAIL MODAL -->
+<div class="modal-overlay" id="coachModal" onclick="closeCoachModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="coachModalTitle">COACH S3</div>
+    <div id="coachModalBody"></div>
+    <button class="btn btn-ghost" style="margin-top:12px" onclick="closeCoachModal()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const STATIONS = [
+  {id:'sbc', name:'Bangalore City',   code:'SBC', lat:12.9763, lng:77.5660},
+  {id:'bypl',name:'Bangalore East',   code:'BYPL',lat:12.9897, lng:77.6459},
+  {id:'ksr', name:'KSR Bengaluru',    code:'KRDL',lat:12.9766, lng:77.5717},
+  {id:'mys', name:'Mysuru',           code:'MYS', lat:12.2958, lng:76.6394},
+  {id:'mdy', name:'Mandya',           code:'MYA', lat:12.5218, lng:76.8951},
+  {id:'bir', name:'Birur',            code:'BIR', lat:13.5993, lng:76.0392},
+  {id:'hss', name:'Hassan',           code:'HAS', lat:13.0068, lng:76.0996},
+  {id:'tum', name:'Tumkur',           code:'TK',  lat:13.3379, lng:77.1010},
+  {id:'dvg', name:'Davangere',        code:'DVG', lat:14.4644, lng:75.9218},
+  {id:'ubl', name:'Hubballi',         code:'UBL', lat:15.3647, lng:75.1240},
+  {id:'bgm', name:'Belagavi',         code:'BGM', lat:15.8497, lng:74.4977},
+  {id:'knr', name:'Kolar',            code:'KQZ', lat:13.1360, lng:78.1294},
+  {id:'hbr', name:'Hosapete',         code:'HPT', lat:15.2689, lng:76.3909},
+  {id:'blry',name:'Ballari',          code:'BAY', lat:15.1394, lng:76.9214},
+  {id:'rjn', name:'Raichur',          code:'RC',  lat:16.2160, lng:77.3566},
+  {id:'skr', name:'Shivamogga',       code:'SMET',lat:13.9299, lng:75.5681},
+  {id:'ctd', name:'Chitradurga',      code:'CTA', lat:14.2251, lng:76.3980},
+];
+
+const TRAINS = [
+  { num:'16557', name:'Mysuru Express',          from:'sbc', to:'mys', dep:'06:15', arr:'09:30', platfrom:2, coaches: buildCoaches('mysexpress'),  generalPos:'front', days:'Daily' },
+  { num:'56262', name:'Mysuru Passenger',        from:'sbc', to:'mys', dep:'08:45', arr:'13:10', platfrom:1, coaches: buildCoaches('passenger'),   generalPos:'rear',  days:'Daily' },
+  { num:'16209', name:'Mysuru Intercity',        from:'sbc', to:'mys', dep:'14:30', arr:'17:45', platfrom:3, coaches: buildCoaches('intercity'),   generalPos:'front', days:'Daily' },
+  { num:'17308', name:'Birur Passenger',         from:'sbc', to:'bir', dep:'07:00', arr:'11:55', platfrom:4, coaches: buildCoaches('birur'),       generalPos:'front', days:'Daily' },
+  { num:'56273', name:'Hassan Passenger',        from:'sbc', to:'hss', dep:'09:20', arr:'14:00', platfrom:2, coaches: buildCoaches('passenger'),   generalPos:'rear',  days:'Mon-Sat'},
+];
+
+const PINGS = [
+  { id:1, trainNum:'16557', trainName:'Mysuru Express',  platform:2, votes:12, time:'06:05', voted:false },
+  { id:2, trainNum:'56262', trainName:'Mysuru Passenger',platform:1, votes:7,  time:'08:30', voted:false },
+  { id:3, trainNum:'17308', trainName:'Birur Passenger', platform:4, votes:5,  time:'06:50', voted:false },
+  { id:4, trainNum:'56273', trainName:'Hassan Passenger',platform:2, votes:3,  time:'09:10', voted:false },
+];
+
+function buildCoaches(type) {
+  if (type === 'passenger') return [
+    {num:'E',  type:'Engine',     tag:'e', cls:'engine'},
+    {num:'D1', type:'Divyaang',   tag:'d', cls:'disabled'},
+    {num:'G1', type:'General',    tag:'g', cls:'general', you:true},
+    {num:'L1', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'G2', type:'General',    tag:'g', cls:'general'},
+    {num:'G3', type:'General',    tag:'g', cls:'general'},
+    {num:'G4', type:'General',    tag:'g', cls:'general'},
+    {num:'L2', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'G5', type:'General',    tag:'g', cls:'general'},
+  ];
+  if (type === 'mysexpress') return [
+    {num:'E',  type:'Engine',     tag:'e', cls:'engine'},
+    {num:'D1', type:'Divyaang',   tag:'d', cls:'disabled'},
+    {num:'G1', type:'General',    tag:'g', cls:'general', you:true},
+    {num:'L1', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'S1', type:'Sleeper',    tag:'s', cls:'sleeper'},
+    {num:'S2', type:'Sleeper',    tag:'s', cls:'sleeper'},
+    {num:'S3', type:'Sleeper',    tag:'s', cls:'sleeper'},
+    {num:'G2', type:'General',    tag:'g', cls:'general'},
+    {num:'G3', type:'General',    tag:'g', cls:'general'},
+    {num:'L2', type:'Ladies',     tag:'l', cls:'ladies'},
+  ];
+  if (type === 'intercity') return [
+    {num:'E',  type:'Engine',     tag:'e', cls:'engine'},
+    {num:'CC1',type:'Chair Car',  tag:'s', cls:'sleeper'},
+    {num:'G1', type:'General',    tag:'g', cls:'general', you:true},
+    {num:'L1', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'CC2',type:'Chair Car',  tag:'s', cls:'sleeper'},
+    {num:'G2', type:'General',    tag:'g', cls:'general'},
+    {num:'L2', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'G3', type:'General',    tag:'g', cls:'general'},
+  ];
+  // birur
+  return [
+    {num:'E',  type:'Engine',     tag:'e', cls:'engine'},
+    {num:'G1', type:'General',    tag:'g', cls:'general', you:true},
+    {num:'L1', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'D1', type:'Divyaang',   tag:'d', cls:'disabled'},
+    {num:'G2', type:'General',    tag:'g', cls:'general'},
+    {num:'G3', type:'General',    tag:'g', cls:'general'},
+    {num:'L2', type:'Ladies',     tag:'l', cls:'ladies'},
+    {num:'G4', type:'General',    tag:'g', cls:'general'},
+  ];
+}
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+const state = {
+  fromId: 'sbc',
+  toId:   'mdy',
+  selectedTrainIdx: 0,
+  pings: [...PINGS],
+  alarmActive: false,
+  alarmDestId: '',
+  alarmRadius: 5,
+  gpsWatchId: null,
+  currentLat: null,
+  currentLng: null,
+  alarmFired: false,
+  modalFor: 'from',
+};
+
+/* ══════════════════════════════════════════
+   CLOCK + DEPARTURE BOARD
+══════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockDisplay').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' +
+    now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 5000);
+
+function buildDepBoard() {
+  const items = TRAINS.map(t => {
+    const st = STATIONS.find(s=>s.id===t.from);
+    const en = STATIONS.find(s=>s.id===t.to);
+    return `<span class="dep-item">${t.dep} · ${t.num} ${t.name} → ${en?.code || ''} <span>PF ${t.platfrom}</span></span>`;
+  }).join('');
+  document.getElementById('depScroll').innerHTML = items + items; // duplicate for seamless loop
+}
+buildDepBoard();
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function switchTab(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el && el.classList?.contains('tab')) el.classList.add('active');
+}
+
+/* ══════════════════════════════════════════
+   HOME
+══════════════════════════════════════════ */
+function renderHome() {
+  const from = STATIONS.find(s=>s.id===state.fromId);
+  const to   = STATIONS.find(s=>s.id===state.toId);
+  document.getElementById('fromName').textContent = from?.name?.toUpperCase() || '—';
+  document.getElementById('toName').textContent   = to?.name?.toUpperCase()   || '—';
+  const relevant = TRAINS.filter(t => t.from === state.fromId && t.to === state.toId);
+  const listEl   = document.getElementById('trainList');
+  if (!relevant.length) {
+    listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-weight:700">No direct trains found for this route.<br><span style="font-size:12px">Try swapping stations.</span></div>`;
+    return;
+  }
+  listEl.innerHTML = relevant.map((t,i) => {
+    const toDest = STATIONS.find(s=>s.id===t.to);
+    return `<div class="train-row" onclick="selectTrainFromHome(${TRAINS.indexOf(t)})">
+      <div class="train-num">${t.num}</div>
+      <div class="train-info">
+        <div class="train-name">${t.name}</div>
+        <div class="train-meta">${t.days} · Arr: ${t.arr} at ${toDest?.code||''}</div>
+      </div>
+      <div class="train-time">
+        <div class="train-dep">${t.dep}</div>
+        <div class="train-arr">${t.generalPos === 'front' ? '🚂 Front' : '🔚 Rear'}</div>
+      </div>
+      <div class="train-plat">PF<br>${t.platfrom}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectTrainFromHome(idx) {
+  state.selectedTrainIdx = idx;
+  renderCoachMap();
+  switchTab('coach', document.querySelectorAll('.tab')[1]);
+}
+
+function swapStations() {
+  [state.fromId, state.toId] = [state.toId, state.fromId];
+  renderHome();
+  showToast('↕ Stations swapped');
+}
+
+/* ══════════════════════════════════════════
+   STATION MODAL
+══════════════════════════════════════════ */
+function openStationModal(type) {
+  state.modalFor = type;
+  document.getElementById('modalTitle').textContent = type === 'from' ? 'SELECT ORIGIN' : 'SELECT DESTINATION';
+  document.getElementById('stationSearch').value = '';
+  renderStationList(STATIONS);
+  document.getElementById('stationModal').classList.add('open');
+}
+function closeStationModal(e) {
+  if (!e || e.target.id === 'stationModal') document.getElementById('stationModal').classList.remove('open');
+}
+function filterStations() {
+  const q = document.getElementById('stationSearch').value.toLowerCase();
+  renderStationList(STATIONS.filter(s => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)));
+}
+function renderStationList(list) {
+  document.getElementById('stationList').innerHTML = list.map(s => `
+    <div onclick="selectStation('${s.id}')" style="padding:14px 12px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:12px;transition:background 0.15s;border-radius:8px">
+      <div style="width:40px;height:40px;background:var(--card2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;color:var(--amber);flex-shrink:0">${s.code}</div>
+      <div>
+        <div style="font-size:15px;font-weight:800">${s.name}</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:600">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</div>
+      </div>
+    </div>`).join('');
+}
+function selectStation(id) {
+  if (state.modalFor === 'from') state.fromId = id;
+  else                           state.toId   = id;
+  document.getElementById('stationModal').classList.remove('open');
+  renderHome();
+  // Populate alarm destination
+  buildAlarmDestSelect();
+  showToast('✓ Station updated');
+}
+
+/* ══════════════════════════════════════════
+   COACH MAP
+══════════════════════════════════════════ */
+function renderCoachMap() {
+  const trains = TRAINS;
+  // Picker chips
+  document.getElementById('coachTrainPicker').innerHTML = trains.map((t,i) =>
+    `<div class="train-chip ${i===state.selectedTrainIdx?'active':''}" onclick="selectCoachTrain(${i})">${t.num}</div>`
+  ).join('');
+  const t = trains[state.selectedTrainIdx];
+  const from = STATIONS.find(s=>s.id===t.from);
+  const to   = STATIONS.find(s=>s.id===t.to);
+  document.getElementById('selectedTrainNum').textContent  = t.num;
+  document.getElementById('selectedTrainName').textContent = t.name;
+  document.getElementById('selectedTrainRoute').textContent = `${from?.name} → ${to?.name}`;
+  document.getElementById('coachGeneralPos').textContent   = `General: ${t.generalPos === 'front' ? '🚂 Front (Engine side)' : '🔚 Rear (Tail side)'}`;
+  // Layout
+  buildCoachLayout(t);
+}
+function selectCoachTrain(idx) {
+  state.selectedTrainIdx = idx;
+  renderCoachMap();
+}
+function buildCoachLayout(t) {
+  const layout = document.getElementById('coachLayout');
+  const tagLabel = {g:'G',l:'L',s:'S',d:'D'};
+  const tagCls   = {g:'g',l:'l',s:'s',d:'d'};
+  const coaches  = t.coaches;
+  let html = '';
+  coaches.forEach((c, i) => {
+    if (c.cls === 'engine') {
+      html += `<div class="engine-block"><span class="engine-icon">🚂</span>ENGINE<br><span style="font-size:10px;opacity:0.8">FRONT</span></div>`;
+    } else {
+      html += `${i>1?'<div class="coach-connector"></div>':''}
+      <div class="coach-block ${c.cls} ${c.you?'highlight':''}" onclick="openCoachDetail(${i})">
+        <div class="coach-num">${c.num}</div>
+        <div class="coach-detail">
+          <div class="coach-type" style="color:${c.cls==='general'?'var(--blue)':c.cls==='ladies'?'var(--red)':c.cls==='sleeper'?'var(--green)':'var(--amber)'}">${c.type}</div>
+          <div class="coach-sub">${c.you ? '← Your position' : 'Coach ' + c.num}</div>
+        </div>
+        <div class="coach-tag ${tagCls[c.tag]}">${tagLabel[c.tag]||c.tag}</div>
+        ${c.you ? '<div class="you-arrow">← YOU</div>' : ''}
+      </div>`;
+    }
+  });
+  html += `<div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-align:center">↑ END / TAIL</div>`;
+  layout.innerHTML = html;
+}
+function openCoachDetail(idx) {
+  const t = TRAINS[state.selectedTrainIdx];
+  const c = t.coaches[idx];
+  const tips = {
+    general: 'General coaches are unreserved. Available for all passengers. Board quickly — they fill up fast!',
+    ladies:  'Reserved for women passengers only. Male passengers are not permitted in this coach.',
+    sleeper: 'Sleeper class — reserved berths. Only passengers with valid reservations should board.',
+    disabled:'Reserved for Divyaang (differently-abled) passengers and attendants.',
+  };
+  document.getElementById('coachModalTitle').textContent = `COACH ${c.num} · ${c.type.toUpperCase()}`;
+  document.getElementById('coachModalBody').innerHTML = `
+    <div style="background:var(--card2);border-radius:12px;padding:16px;margin-bottom:12px">
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">${tips[c.cls] || ''}</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;background:var(--card);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--amber)">${c.num}</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700">COACH NO.</div>
+      </div>
+      <div style="flex:1;background:var(--card);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--orange)">${idx + 1} OF ${t.coaches.length}</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700">POSITION</div>
+      </div>
+    </div>`;
+  document.getElementById('coachModal').classList.add('open');
+}
+function closeCoachModal(e) {
+  if (!e || e.target.id === 'coachModal') document.getElementById('coachModal').classList.remove('open');
+}
+
+/* ══════════════════════════════════════════
+   PLATFORM PING
+══════════════════════════════════════════ */
+function renderPings() {
+  const pings = state.pings;
+  // Hero (top ping)
+  const top = pings[0];
+  if (top) {
+    document.getElementById('pingHeroTrain').textContent = `${top.trainNum} · ${top.trainName}`;
+    document.getElementById('pingHeroPlatNum').textContent = top.platform;
+    document.getElementById('heroConfirmCount').textContent = top.votes;
+    // Avatars
+    const avEl = document.getElementById('confirmAvatars');
+    avEl.innerHTML = Array.from({length:Math.min(top.votes,5)}, (_,i) =>
+      `<div class="confirm-avatar">${String.fromCharCode(65+i)}</div>`
+    ).join('');
+    const btn = document.getElementById('heroPingBtn');
+    btn.textContent = top.voted ? '✓ Confirmed!' : '✓ Confirm this Platform';
+    btn.style.opacity = top.voted ? '0.6' : '1';
+  }
+  // List
+  document.getElementById('pingList').innerHTML = pings.map(p => `
+    <div class="ping-item">
+      <div class="ping-plat-badge">${p.platform}</div>
+      <div class="ping-info">
+        <div class="ping-train">${p.trainNum} · ${p.trainName}</div>
+        <div class="ping-time">Reported ${p.time} · Platform ${p.platform}</div>
+      </div>
+      <div class="ping-votes">
+        <div class="vote-count">${p.votes}</div>
+        <div class="vote-lbl">Confirmed</div>
+      </div>
+      <button class="confirm-btn ${p.voted?'voted':''}" onclick="votePing(${p.id})">${p.voted?'✓':'Confirm'}</button>
+    </div>`).join('');
+}
+function confirmHeroPing() {
+  votePing(state.pings[0]?.id);
+}
+function votePing(id) {
+  const p = state.pings.find(x=>x.id===id);
+  if (!p || p.voted) return;
+  p.voted = true;
+  p.votes++;
+  renderPings();
+  showToast('✓ Platform confirmed! Thank you 🙏');
+}
+function submitPing() {
+  const num  = document.getElementById('newPingTrain').value.trim();
+  const plat = parseInt(document.getElementById('newPingPlat').value);
+  if (!num || isNaN(plat) || plat < 1 || plat > 8) { showToast('⚠️ Enter valid train number & platform'); return; }
+  const train = TRAINS.find(t=>t.num===num);
+  state.pings.unshift({ id: Date.now(), trainNum:num, trainName: train?.name || 'Unknown Train', platform:plat, votes:1, time: new Date().toTimeString().slice(0,5), voted:true });
+  document.getElementById('newPingTrain').value = '';
+  document.getElementById('newPingPlat').value  = '';
+  renderPings();
+  showToast('📍 Platform Ping submitted!');
+}
+
+/* ══════════════════════════════════════════
+   DESTINATION ALARM (GPS Geofencing)
+══════════════════════════════════════════ */
+function buildAlarmDestSelect() {
+  const sel = document.getElementById('alarmDestSelect');
+  sel.innerHTML = '<option value="">-- Choose Station --</option>' +
+    STATIONS.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+  if (state.alarmDestId) sel.value = state.alarmDestId;
+}
+
+function toggleAlarm() {
+  if (state.alarmActive) {
+    stopAlarm();
+  } else {
+    const destId = document.getElementById('alarmDestSelect').value;
+    if (!destId) { showToast('⚠️ Select a destination station first'); return; }
+    state.alarmDestId = destId;
+    state.alarmRadius = parseFloat(document.getElementById('alarmRadius').value);
+    state.alarmFired  = false;
+    startAlarm();
+  }
+}
+
+function startAlarm() {
+  state.alarmActive = true;
+  const dest = STATIONS.find(s=>s.id===state.alarmDestId);
+  document.getElementById('alarmToggleBtn').textContent = '🔕 Cancel Alarm';
+  document.getElementById('alarmToggleBtn').classList.add('active-alarm');
+  document.getElementById('alarmDestDisplay').textContent = dest?.code || '—';
+  document.getElementById('alarmStatusTxt').innerHTML = `Monitoring · Destination: <span>${dest?.name}</span>`;
+  document.getElementById('gpsStatusDot').style.background = 'var(--amber)';
+  document.getElementById('gpsStatusTxt').textContent = 'Acquiring GPS…';
+  if (!navigator.geolocation) {
+    useMockGPS(); return;
+  }
+  state.gpsWatchId = navigator.geolocation.watchPosition(onGPSUpdate, onGPSError, {
+    enableHighAccuracy: true, maximumAge: 10000, timeout: 15000
+  });
+}
+
+function stopAlarm() {
+  state.alarmActive = false;
+  if (state.gpsWatchId) navigator.geolocation.clearWatch(state.gpsWatchId);
+  clearInterval(state._mockTimer);
+  document.getElementById('alarmToggleBtn').textContent = '🔔 Set Alarm';
+  document.getElementById('alarmToggleBtn').classList.remove('active-alarm');
+  document.getElementById('alarmDistVal').textContent = '--';
+  document.getElementById('alarmArc').style.strokeDashoffset = 414.7;
+  document.getElementById('alarmArc').classList.remove('near');
+  document.getElementById('alarmTrigger').style.display = 'none';
+  document.getElementById('gpsStatusDot').style.background = 'var(--muted)';
+  document.getElementById('gpsStatusTxt').textContent = 'GPS not started';
+  document.getElementById('alarmStatusTxt').textContent = 'Set your destination to begin';
+  showToast('🔕 Alarm cancelled');
+}
+
+function onGPSUpdate(pos) {
+  state.currentLat = pos.coords.latitude;
+  state.currentLng = pos.coords.longitude;
+  updateAlarmDisplay();
+}
+function onGPSError() { useMockGPS(); }
+
+function useMockGPS() {
+  // Simulate moving from Bangalore towards destination
+  const dest = STATIONS.find(s=>s.id===state.alarmDestId);
+  const from = STATIONS.find(s=>s.id==='sbc');
+  let progress = 0;
+  document.getElementById('gpsStatusTxt').textContent = 'GPS Simulation active';
+  document.getElementById('gpsStatusDot').style.background = 'var(--green)';
+  state._mockTimer = setInterval(() => {
+    progress = Math.min(progress + 0.012, 1);
+    state.currentLat = from.lat + (dest.lat - from.lat) * progress;
+    state.currentLng = from.lng + (dest.lng - from.lng) * progress;
+    updateAlarmDisplay();
+    if (progress >= 1) clearInterval(state._mockTimer);
+  }, 1000);
+}
+
+function updateAlarmDisplay() {
+  if (!state.alarmActive || !state.currentLat) return;
+  const dest = STATIONS.find(s=>s.id===state.alarmDestId);
+  const d    = haversine(state.currentLat, state.currentLng, dest.lat, dest.lng);
+  const km   = d.toFixed(1);
+  const maxKm = haversine(...[STATIONS.find(s=>s.id==='sbc')].flatMap(s=>[s.lat,s.lng]), dest.lat, dest.lng);
+  document.getElementById('alarmDistVal').textContent = km;
+  document.getElementById('alarmGpsLat').textContent  = state.currentLat.toFixed(4);
+  document.getElementById('alarmGpsLng').textContent  = state.currentLng.toFixed(4);
+  document.getElementById('gpsStatusDot').style.background = 'var(--green)';
+  document.getElementById('gpsStatusTxt').textContent = 'GPS Active · Tracking';
+  // ETA estimate
+  const eta = new Date(Date.now() + (d / 60) * 3600000);
+  document.getElementById('alarmETA').textContent = eta.toTimeString().slice(0,5);
+  // Arc
+  const pct = Math.max(0, Math.min(1, 1 - d / maxKm));
+  const offset = 414.7 * (1 - pct);
+  document.getElementById('alarmArc').style.strokeDashoffset = offset;
+  if (d <= state.alarmRadius) {
+    document.getElementById('alarmArc').classList.add('near');
+    if (!state.alarmFired) triggerAlarm(dest);
+  } else {
+    document.getElementById('alarmArc').classList.remove('near');
+  }
+}
+
+function triggerAlarm(dest) {
+  state.alarmFired = true;
+  document.getElementById('alarmDestName').textContent = dest.name;
+  document.getElementById('alarmTrigger').style.display = 'block';
+  // Vibrate
+  if (navigator.vibrate) navigator.vibrate([500,200,500,200,800]);
+  showToast(`⚠️ ${dest.name} is within ${state.alarmRadius}km!`);
+}
+function dismissAlarm() {
+  document.getElementById('alarmTrigger').style.display = 'none';
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2-lat1)*Math.PI/180;
+  const dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+renderHome();
+renderCoachMap();
+renderPings();
+buildAlarmDestSelect();
+</script>
+</body>
+</html>

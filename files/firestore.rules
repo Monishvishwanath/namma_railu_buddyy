@@ -1,0 +1,46 @@
+// firestore.rules
+// ══════════════════════════════════════════════════════
+// Namma-Railu Buddy · Firestore Security Rules
+// Deploy: firebase deploy --only firestore:rules
+// ══════════════════════════════════════════════════════
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Platform Pings ──────────────────────────────
+    match /platformPings/{pingId} {
+
+      // Anyone can read all active pings (public crowdsource board)
+      allow read: if true;
+
+      // Anyone can create a ping — validate all required fields
+      allow create: if
+        request.resource.data.keys().hasAll(
+          ['trainNum','trainName','platform','votes','active','dateStr','time','votedBy']
+        ) &&
+        request.resource.data.votes    is int &&
+        request.resource.data.platform is int &&
+        request.resource.data.platform >= 1 &&
+        request.resource.data.platform <= 12 &&
+        request.resource.data.trainNum  is string &&
+        request.resource.data.active   == true;
+
+      // Only allow updating votes and votedBy fields
+      // (prevents tampering with trainNum, platform etc.)
+      allow update: if
+        request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['votes', 'votedBy', 'active']) &&
+        request.resource.data.votes is int &&
+        request.resource.data.votes >= resource.data.votes;  // votes can only increase
+
+      // No client-side deletes (expire via server TTL / Cloud Scheduler)
+      allow delete: if false;
+    }
+
+    // Block all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

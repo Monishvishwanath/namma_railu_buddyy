@@ -1,0 +1,85 @@
+/*
+ * Namma-Railu Buddy · android/app/build.gradle
+ * ─────────────────────────────────────────────
+ * After running: npx cap add android
+ * Merge this into the generated android/app/build.gradle.
+ * Key additions vs Capacitor default:
+ *   • play-services-location (FusedLocationProviderClient)
+ *   • Firebase BoM (Firestore + Analytics)
+ *   • google-services plugin
+ *   • Release signing config
+ */
+
+apply plugin: 'com.android.application'
+apply plugin: 'com.google.gms.google-services'   // Remove if not using Firebase
+
+android {
+    namespace 'com.mindmatrix.nammarailubuddy'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId    "com.mindmatrix.nammarailubuddy"
+        minSdk           24        // Android 7.0+ (FusedLocation stable from 24)
+        targetSdk        34
+        versionCode      1
+        versionName      "1.0.0"
+    }
+
+    // ── Release signing ───────────────────────────────────────────
+    signingConfigs {
+        release {
+            storeFile     file(System.getenv("KEYSTORE_PATH") ?: "keystore/namma_railu.jks")
+            storePassword System.getenv("KEYSTORE_PASS")  ?: "changeme"
+            keyAlias      System.getenv("KEY_ALIAS")      ?: "nammarailu"
+            keyPassword   System.getenv("KEY_PASS")       ?: "changeme"
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable              true
+            applicationIdSuffix     ".debug"
+            versionNameSuffix       "-debug"
+        }
+        release {
+            minifyEnabled           true
+            shrinkResources         true
+            signingConfig           signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                          'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // ── Capacitor core ────────────────────────────────────────────
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation project(':capacitor-android')
+
+    // ── Capacitor plugins ─────────────────────────────────────────
+    implementation 'com.capacitorjs.plugins.geolocation:geolocation:6.0.0'
+    implementation 'com.capacitorjs.plugins.localnotifications:local-notifications:6.0.0'
+    implementation 'com.capacitorjs.plugins.preferences:preferences:6.0.0'
+    implementation 'com.capacitorjs.plugins.network:network:6.0.0'
+    implementation 'com.capacitorjs.plugins.haptics:haptics:6.0.0'
+    implementation 'com.capacitorjs.plugins.splashscreen:splash-screen:6.0.0'
+    implementation 'com.capacitorjs.plugins.statusbar:status-bar:6.0.0'
+
+    // ── Google Play Services — FusedLocationProviderClient ────────
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+
+    // ── Firebase (BoM keeps all versions in sync) ─────────────────
+    implementation platform('com.google.firebase:firebase-bom:33.1.0')
+    implementation 'com.google.firebase:firebase-firestore-ktx'    // Platform Ping real-time
+    implementation 'com.google.firebase:firebase-analytics-ktx'
+
+    // ── AndroidX ─────────────────────────────────────────────────
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.material:material:1.12.0'
+}

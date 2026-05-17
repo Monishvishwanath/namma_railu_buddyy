@@ -1,0 +1,32 @@
+{
+  "name": "namma-railu-buddy",
+  "version": "1.0.0",
+  "description": "Passenger Guide for Local Trains — MindMatrix VTU Internship Project #15",
+  "main": "index.html",
+  "scripts": {
+    "serve":        "npx serve .",
+    "sync":         "npx cap sync",
+    "android":      "npx cap run android",
+    "open:android": "npx cap open android",
+    "add:android":  "npx cap add android"
+  },
+  "dependencies": {
+    "@capacitor/android":              "^6.0.0",
+    "@capacitor/core":                 "^6.0.0",
+    "@capacitor/geolocation":          "^6.0.0",
+    "@capacitor/local-notifications":  "^6.0.0",
+    "@capacitor/network":              "^6.0.0",
+    "@capacitor/preferences":          "^6.0.0",
+    "@capacitor/splash-screen":        "^6.0.0",
+    "@capacitor/status-bar":           "^6.0.0",
+    "@capacitor/haptics":              "^6.0.0",
+    "firebase":                        "^10.12.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "serve":          "^14.2.3"
+  },
+  "keywords": ["android", "capacitor", "railways", "vtu", "karnataka"],
+  "author":  "MindMatrix VTU Intern",
+  "license": "MIT"
+}
